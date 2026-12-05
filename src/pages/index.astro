@@ -1,0 +1,27 @@
+---
+import { getCollection } from 'astro:content';
+import Button from '../components/Button.astro';
+import Hero from '../components/Hero.astro';
+import StepPreview from '../components/StepPreview.astro';
+import siteConfig from '../data/site-config';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { sortItemsByStep } from '../utils/data-utils';
+
+const steps = (await getCollection('p')).sort(sortItemsByStep);
+const featuredSteps = steps.filter(({ data }) => data.isFeatured);
+---
+
+<BaseLayout description={siteConfig.description}>
+    <Hero {...siteConfig.hero} />
+    {featuredSteps?.length > 0 && (
+        <div class="mb-16 sm:mb-24">
+            <h2 class="mb-12 font-serif text-xl italic sm:mb-16 sm:text-2xl">I passi dal libro</h2>
+            {featuredSteps.map((step) => (
+                <StepPreview step={step} class="mb-10 sm:mb-12" headingLevel="h3" />
+            ))}
+            <div class="mt-12 sm:mt-16">
+                <Button href="/p">Tutti i passi</Button>
+            </div>
+        </div>
+    )}
+</BaseLayout>

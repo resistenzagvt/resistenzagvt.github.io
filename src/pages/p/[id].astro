@@ -1,0 +1,77 @@
+---
+import { type CollectionEntry, getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Button from '../../components/Button.astro';
+import StepPreview from '../../components/StepPreview.astro';
+import Subscribe from '../../components/Subscribe.astro';
+import { sortItemsByStep } from '../../utils/data-utils';
+import { slugify } from '../../utils/common-utils';
+
+export async function getStaticPaths() {
+    const steps = (await getCollection('p')).sort(sortItemsByStep);
+    const stepCount = steps.length;
+    return steps.map((step, index) => ({
+        params: { id: step.id },
+        props: {
+            step,
+            previousStep: index !== 0 ? steps[index - 1] : null,
+            nextStep: index + 1 !== stepCount ? steps[index + 1] : null
+        }
+    }));
+}
+
+type Props = { step: CollectionEntry<'p'>; previousStep: CollectionEntry<'p'> | null; nextStep: CollectionEntry<'p'> | null };
+
+const { step, previousStep, nextStep } = Astro.props;
+const { title, step: stepNumber, excerpt, author, tags = [], seo } = step.data;
+const { Content } = await render(step);
+const shareUrl = new URL(Astro.url.pathname, Astro.site).href;
+---
+
+<BaseLayout title={seo?.title ?? title} description={seo?.description ?? excerpt} image={seo?.image} pageType={seo?.pageType ?? 'article'} showHeader={false}>
+    <article class="mb-16 sm:mb-24">
+        <header class="mb-8">
+            <h1 class="font-serif text-3xl leading-tight font-medium sm:text-5xl sm:leading-tight">{stepNumber}. <span class="italic">{title}</span></h1>
+            <div class="mt-4 text-sm opacity-70">{author}</div>
+        </header>
+        <div class="font-serif prose sm:prose-lg max-w-none text-justify flow-root">
+            <Content />
+        </div>
+        <div class="mt-8 flex flex-wrap items-center justify-between gap-6 text-sm sm:mt-12 sm:text-base">
+            {tags.length > 0 && (
+                <div class="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+                    {tags.map((tag) => (
+                        <a class="text-main hover:underline" href={`/tags/${slugify(tag)}`}>
+                            #{tag}
+                        </a>
+                    ))}
+                </div>
+            )}
+            <Button class="copy-url-button" aria-label="Copia il link" data-url={shareUrl} data-tooltip-default="Copia il link" data-tooltip-success="Copiato">
+                Copia link
+            </Button>
+        </div>
+    </article>
+    {(previousStep || nextStep) && (
+        <div class="my-16 sm:my-24">
+            <h2 class="mb-12 font-serif text-xl italic sm:mb-16 sm:text-2xl">Continua a leggere</h2>
+            {nextStep && <StepPreview step={nextStep} class="mb-10 sm:mb-12" headingLevel="h3" />}
+            {previousStep && <StepPreview step={previousStep} class="mb-10 sm:mb-12" headingLevel="h3" />}
+        </div>
+    )}
+    <Subscribe class="my-16 sm:my-24" />
+</BaseLayout>
+
+<script>
+    document.addEventListener('astro:page-load', () => {
+        const copyUrlButton = document.querySelector('.copy-url-button') as HTMLButtonElement;
+        copyUrlButton?.addEventListener('click', async () => {
+            await navigator.clipboard.writeText(copyUrlButton.getAttribute('data-url') || '');
+            const label = copyUrlButton.innerText;
+            copyUrlButton.innerText = 'Copiato';
+            setTimeout(() => {
+                copyUrlButton.innerText = label;
+            }, 2500);
+        });
+    });
+</script>

@@ -1,0 +1,19 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+type Props = {
+    src: ImageMetadata;
+    alt: string;
+    caption: string;
+    side?: 'left' | 'right';
+};
+
+const { src, alt, caption, side = 'right' } = Astro.props;
+const floatClass = side === 'left' ? 'sm:float-left sm:mr-6' : 'sm:float-right sm:ml-6';
+---
+
+<figure class:list={['my-3 w-full sm:w-2/5', floatClass]}>
+    <Image src={src} alt={alt} class="block h-auto w-full" />
+    <figcaption class="mt-2 text-center text-sm italic leading-snug opacity-75">{caption}</figcaption>
+</figure>

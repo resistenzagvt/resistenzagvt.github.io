@@ -1,0 +1,43 @@
+---
+import type { GetStaticPathsOptions, Page } from 'astro';
+import { type CollectionEntry, getCollection } from 'astro:content';
+import Pagination from '../../../components/Pagination.astro';
+import StepPreview from '../../../components/StepPreview.astro';
+import Subscribe from '../../../components/Subscribe.astro';
+import siteConfig from '../../../data/site-config';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getAllTags, getStepsByTag, sortItemsByStep } from '../../../utils/data-utils';
+
+export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
+    const steps = (await getCollection('p')).sort(sortItemsByStep);
+    const tags = getAllTags(steps);
+
+    return tags.flatMap((tag) => {
+        const taggedSteps = getStepsByTag(steps, tag.id);
+        return paginate(taggedSteps, {
+            params: { id: tag.id },
+            pageSize: siteConfig.stepsPerPage || 4
+        });
+    });
+}
+
+type Props = { page: Page<CollectionEntry<'p'>> };
+
+const { page } = Astro.props;
+const steps = page.data;
+const params = Astro.params;
+const allSteps = await getCollection('p');
+const allTags = getAllTags(allSteps);
+const currentTag = allTags.find((tag) => {
+    return tag.id === params.id;
+});
+---
+
+<BaseLayout title={`Passi su ${currentTag?.name}`} description={`Passi del libro sul tema ${currentTag?.name}`} showHeader={false}>
+    <h1 class="mb-12 font-serif text-2xl leading-tight italic sm:mb-16 sm:text-4xl">Passi su "{currentTag?.name}"</h1>
+    {steps.map((step) => (
+        <StepPreview step={step} class="mb-10 sm:mb-12" />
+    ))}
+    <Pagination page={page} class="my-16 sm:my-24" />
+    <Subscribe class="my-16 sm:my-24" />
+</BaseLayout>
