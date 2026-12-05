@@ -87,7 +87,7 @@ html.dark {
         @apply font-normal underline decoration-dashed decoration-1 underline-offset-2 hover:decoration-solid;
     }
 
-    .chapter-content > p:first-of-type::first-letter {
+    .chapter-content > :nth-child(1 of p:not(:has(img)))::first-letter {
         float: left;
         margin-right: 0.75rem;
         color: var(--accent-main);

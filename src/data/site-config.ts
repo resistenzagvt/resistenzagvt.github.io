@@ -14,8 +14,8 @@ const siteConfig: SiteConfig = {
     subtitle: 'R. Bondio, P. Bonetti, F. Ceretti, V. Maffina, P. Pagani',
     description: '',
     image: {
-        src: '/dante-preview.jpg',
-        alt: 'Dante - Astro.js and Tailwind CSS theme'
+        src: '/copertina-wide.png',
+        alt: "Appunti per una storia dell'antifascismo e della Resistenza a Gardone Val Trompia e dintorni"
     },
     headerNavLinks: [
         {
