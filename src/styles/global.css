@@ -12,12 +12,14 @@
     --bg-main: #f2f1ec;
     --bg-muted: #eae9e1;
     --border-main: #171717;
+    --accent-main: #8a2b2b;
 }
 html.dark {
     --text-main: #f2f1ec;
     --bg-main: #171717;
     --bg-muted: #242424;
     --border-main: #f2f1ec;
+    --accent-main: #d9776c;
 }
 
 /* Cyan */
@@ -59,6 +61,7 @@ html.dark {
     --background-color-main: var(--bg-main);
     --background-color-muted: var(--bg-muted);
     --border-color-main: var(--border-main);
+    --color-accent: var(--accent-main);
 }
 
 @layer utilities {
@@ -66,13 +69,13 @@ html.dark {
         --tw-prose-body: var(--text-color-main);
         --tw-prose-headings: var(--text-color-main);
         --tw-prose-lead: var(--text-color-main);
-        --tw-prose-links: var(--text-color-main);
+        --tw-prose-links: var(--accent-main);
         --tw-prose-bold: var(--text-color-main);
         --tw-prose-counters: var(--text-color-main);
         --tw-prose-bullets: var(--text-color-main);
-        --tw-prose-hr: var(--border-color-main);
-        --tw-prose-quotes: var(--text-color-main);
-        --tw-prose-quote-borders: var(--border-color-main);
+        --tw-prose-hr: var(--accent-main);
+        --tw-prose-quotes: var(--accent-main);
+        --tw-prose-quote-borders: var(--accent-main);
         --tw-prose-captions: var(--text-color-main);
         --tw-prose-kbd: var(--text-color-main);
         --tw-prose-code: var(--text-color-main);
@@ -82,6 +85,15 @@ html.dark {
 
     .prose a {
         @apply font-normal underline decoration-dashed decoration-1 underline-offset-2 hover:decoration-solid;
+    }
+
+    .chapter-content > p:first-of-type::first-letter {
+        float: left;
+        margin-right: 0.75rem;
+        color: var(--accent-main);
+        font-family: var(--font-serif);
+        font-size: 3rem;
+        line-height: 1;
     }
 
     .prose :where(h1, h2, h3, h4, h5, h6) {
