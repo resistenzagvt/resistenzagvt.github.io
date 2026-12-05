@@ -5,7 +5,7 @@ import monumento from '../assets/images/monumento.jpeg'
 import type { SiteConfig } from '../types';
 
 const siteConfig: SiteConfig = {
-    website: 'https://example.com',
+    website: 'https://resistenzagvt.github.io',
     avatar: {
         src: copertina,
         alt: 'La copertina del libro'
